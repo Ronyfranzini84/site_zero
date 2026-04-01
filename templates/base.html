@@ -19,8 +19,8 @@
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
             <div class="container mt-4">
-                {% for category, message in messages %}
-                    <div class="alert {{ category }}">
+                {% for categoria, message in messages %}
+                    <div class="alert {{ categoria }}">
                         {{ message }}
                     </div>
                 {% endfor %}

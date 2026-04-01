@@ -1,12 +1,15 @@
 from flask import Flask, render_template, url_for, request, flash, redirect
 from formas import FormCriarConta, FormLogin
+from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
 
 lista_usuarios = ['Rony', 'Thiago', 'Franzini', 'Souza']
 
 app.config['SECRET_KEY'] = 'rony11marco1984franzini'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///comunidade.db'
 
+database = SQLAlchemy(app)
 
 @app.route('/')
 def home():
