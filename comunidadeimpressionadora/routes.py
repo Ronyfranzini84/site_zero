@@ -2,6 +2,8 @@ from flask import Flask, render_template, url_for, request, flash, redirect
 from comunidadeimpressionadora.forms import FormCriarConta, FormLogin
 from comunidadeimpressionadora import app, database
 from comunidadeimpressionadora.models import Usuario, Post
+from comunidadeimpressionadora import bcrypt
+
 
 lista_usuarios = ['Rony', 'Thiago', 'Franzini', 'Souza']
 
@@ -30,7 +32,8 @@ def login():
         return redirect(url_for('home'))
     if form_criarconta.validate_on_submit() and "botao_submit_criarconta" in request.form:
         # criar um usuário e salvar no banco de dados fazer commit
-        usuario = Usuario(username=form_criarconta.username.data, email=form_criarconta.email.data, senha=form_criarconta.senha.data)
+        senha_criptografada = bcrypt.generate_password_hash(form_criarconta.senha.data).decode('utf-8')
+        usuario = Usuario(username=form_criarconta.username.data, email=form_criarconta.email.data, senha=senha_criptografada) # type: ignore
         database.session.add(usuario)
         database.session.commit()
         flash(f"Conta criada com sucesso para o usuário {form_criarconta.email.data}!", 'alert-success')
