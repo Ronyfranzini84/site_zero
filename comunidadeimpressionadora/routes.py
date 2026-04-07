@@ -3,7 +3,7 @@ from comunidadeimpressionadora.forms import FormCriarConta, FormLogin
 from comunidadeimpressionadora import app, database
 from comunidadeimpressionadora.models import Usuario, Post
 from comunidadeimpressionadora import bcrypt
-from flask_login import login_user
+from flask_login import login_user, logout_user, current_user 
 
 
 lista_usuarios = ['Rony', 'Thiago', 'Franzini', 'Souza']
@@ -43,4 +43,23 @@ def login():
         database.session.commit()
         flash(f"Conta criada com sucesso para o usuário {form_criarconta.email.data}!", 'alert-success')
         return redirect(url_for('home'))
-    return render_template('login.html', form_login=form_login, form_criarconta=form_criarconta)    
+    return render_template('login.html', form_login=form_login, form_criarconta=form_criarconta)  
+
+
+@app.route('/sair')
+def sair():
+    logout_user()
+    flash("Logout realizado com sucesso!", 'alert-success')
+    return redirect(url_for('home'))
+
+
+@app.route('/perfil')
+def perfil():
+    return render_template('perfil.html')
+
+
+@app.route('/post/criar')
+def criar_post():
+    return render_template('criarpost.html')
+
+
