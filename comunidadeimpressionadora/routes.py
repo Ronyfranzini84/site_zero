@@ -1,5 +1,5 @@
 from flask import Flask, render_template, url_for, request, flash, redirect
-from comunidadeimpressionadora.forms import FormCriarConta, FormLogin
+from comunidadeimpressionadora.forms import FormCriarConta, FormLogin, FormEditarPeril
 from comunidadeimpressionadora import app, database
 from comunidadeimpressionadora.models import Usuario, Post
 from comunidadeimpressionadora import bcrypt
@@ -62,7 +62,8 @@ def sair():
 @app.route('/perfil')
 @login_required
 def perfil():
-    return render_template('perfil.html')
+    foto_perfil = url_for('static', filename='fotos_perfil/{}'.format(current_user.foto_perfil))
+    return render_template('perfil.html', foto_perfil=foto_perfil)
 
 
 @app.route('/post/criar')
@@ -71,3 +72,9 @@ def criar_post():
     return render_template('criarpost.html')
 
 
+@app.route('/perfil/editar', methods=['GET', 'POST'])
+@login_required
+def editar_perfil():
+    form =  FormEditarPeril()
+    foto_perfil = url_for('static', filename='fotos_perfil/{}'.format(current_user.foto_perfil))
+    return render_template('editarperfil.html', foto_perfil=foto_perfil, form=form)

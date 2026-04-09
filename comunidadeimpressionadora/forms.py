@@ -21,3 +21,7 @@ class FormLogin(FlaskForm):
     lembrar_dados = BooleanField( 'Lembrar meus dados de acesso' )
     botao_submit_login = SubmitField( 'Fazer Login' )
 
+class FormEditarPeril(FlaskForm):
+    username = StringField( 'Nome de Usuário', validators=[DataRequired()] )
+    email = StringField( 'E-mail', validators=[DataRequired(), Email()] )
+    botao_submit_editarperfil = SubmitField( 'Salvar Alterações' )
