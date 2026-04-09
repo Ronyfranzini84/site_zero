@@ -3,7 +3,7 @@ from comunidadeimpressionadora.forms import FormCriarConta, FormLogin
 from comunidadeimpressionadora import app, database
 from comunidadeimpressionadora.models import Usuario, Post
 from comunidadeimpressionadora import bcrypt
-from flask_login import login_user, logout_user, current_user 
+from flask_login import login_user, logout_user, current_user, login_required 
 
 
 lista_usuarios = ['Rony', 'Thiago', 'Franzini', 'Souza']
@@ -19,6 +19,7 @@ def contato():
 
 
 @app.route('/usuarios')
+@login_required
 def usuarios():
     return render_template('usuarios.html', lista_usuarios=lista_usuarios)
 
@@ -32,7 +33,11 @@ def login():
         if usuario and bcrypt.check_password_hash(usuario.senha, form_login.senha.data):
             login_user(usuario, remember=form_login.lembrar_dados.data)
             flash(f"Login feito com sucesso no e-mail {form_login.email.data}!", 'alert-success')
-            return redirect(url_for('home'))
+            par_next = request.args.get('next')
+            if par_next:
+                return redirect(par_next)
+            else:
+                return redirect(url_for('home'))
         else:
             flash("Falha no login. Verifique o e-mail e a senha.", 'alert-danger')
     if form_criarconta.validate_on_submit() and "botao_submit_criarconta" in request.form:
@@ -47,6 +52,7 @@ def login():
 
 
 @app.route('/sair')
+@login_required
 def sair():
     logout_user()
     flash("Logout realizado com sucesso!", 'alert-success')
@@ -54,11 +60,13 @@ def sair():
 
 
 @app.route('/perfil')
+@login_required
 def perfil():
     return render_template('perfil.html')
 
 
 @app.route('/post/criar')
+@login_required
 def criar_post():
     return render_template('criarpost.html')
 
