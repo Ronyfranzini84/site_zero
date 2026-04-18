@@ -1,4 +1,4 @@
-from flask import Flask, render_template, url_for, request, flash, redirect
+from flask import Flask, render_template, url_for, request, flash, redirect, abort
 from wtforms import SubmitField, TextAreaField, TextAreaField
 from wtforms.validators import DataRequired
 from comunidadeimpressionadora.forms import FormCriarConta, FormLogin, FormEditarPerfil, FormCriarPost
@@ -126,17 +126,29 @@ def editar_perfil():
 @login_required
 def exibir_post(post_id):
     post = Post.query.get(post_id)
-    if current_user == post.autor:
+    if current_user == post.autor: # type: ignore
         form = FormCriarPost()
         if request.method == 'GET':
-            form.titulo.data = post.titulo
-            form.corpo.data = post.corpo
+            form.titulo.data = post.titulo # type: ignore
+            form.corpo.data = post.corpo # type: ignore
         elif form.validate_on_submit():
-            post.titulo = form.titulo.data
-            post.corpo = form.corpo.data
+            post.titulo = form.titulo.data # type: ignore
+            post.corpo = form.corpo.data # type: ignore
             database.session.commit()
             flash("Post atualizado com sucesso!", 'alert-success')
             return redirect(url_for('home'))
     else:
         form = None
     return render_template('post.html', post=post, form=form)
+
+@app.route('/post/<post_id>/excluir', methods=['POST'])
+@login_required
+def excluir_post(post_id):
+    post = Post.query.get(post_id)
+    if current_user == post.autor: # type: ignore
+        database.session.delete(post)
+        database.session.commit()
+        flash("Post excluído com sucesso!", 'alert-danger')
+        return redirect(url_for('home'))
+    else:
+        abort(403)
