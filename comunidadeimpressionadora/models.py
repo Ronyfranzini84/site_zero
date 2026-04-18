@@ -16,6 +16,9 @@ class Usuario(database.Model, UserMixin):
     foto_perfil = database.Column(database.String, default='default.jpg')
     post = database.relationship('Post', backref='autor', lazy=True)
     cursos = database.Column(database.String(100), nullable=False, default='Não informado')
+
+    def contar_posts(self):
+        return len(self.post) # type: ignore
     
 
 class Post(database.Model):
